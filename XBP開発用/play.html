@@ -1,0 +1,1098 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f2e9">
+  <title>こもれび農園 — Little Farm, Big Dreams</title>
+  <style>
+    :root {
+      font-family: "Yu Gothic UI", "Noto Sans JP", Meiryo, sans-serif;
+      color: #354236;
+      background: #f5f2e9;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --paper: #f5f2e9;
+      --white: #fffef9;
+      --ink: #354236;
+      --muted: #8b9488;
+      --line: #e6e3d8;
+      --green: #567b4a;
+      --green-dark: #36553a;
+      --yellow: #f0c75e;
+      --shadow: 0 8px 26px #464c3210;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; min-height: 100vh; background: var(--paper); }
+    button { color: inherit; font: inherit; }
+    button:focus-visible { outline: 3px solid #e3b63e; outline-offset: 3px; }
+    button:disabled { cursor: not-allowed !important; opacity: .48; }
+    .topbar { height: 72px; display: flex; align-items: center; justify-content: space-between; padding: 0 max(calc((100vw - 1180px) / 2), 5%); background: #fffefb; border-bottom: 1px solid #eae8df; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark { display: grid; place-items: center; width: 39px; height: 39px; border-radius: 13px; background: #e9f1dd; font-size: 21px; }
+    .brand b { display: block; font-size: 15px; letter-spacing: .08em; }
+    .brand small { display: block; margin-top: 2px; color: #96a08e; font: 8px Arial, sans-serif; letter-spacing: .18em; }
+    .topbar-right { display: flex; align-items: center; gap: 20px; }
+    .season-pill { padding: 8px 12px; color: #74816d; background: #f4f4e9; border-radius: 30px; font-size: 10px; }
+    .season-pill #season-icon { margin-right: 5px; color: #dfab42; }
+    .reset-button { padding: 8px 2px; color: #879082; background: transparent; border: 0; font-size: 10px; cursor: pointer; }
+    .main { width: min(1180px, 90%); margin: 0 auto; padding: 38px 0 18px; }
+    .welcome { display: flex; align-items: end; justify-content: space-between; margin-bottom: 22px; }
+    .eyebrow { margin: 0 0 7px; color: #94a08d; font: 700 8px Arial, sans-serif; letter-spacing: .19em; }
+    h1 { margin: 0; color: var(--ink); font-size: clamp(24px, 3vw, 33px); letter-spacing: -.04em; }
+    .welcome-copy { margin: 7px 0 0; color: #92998e; font-size: 11px; }
+    .day-card { min-width: 112px; padding: 10px 15px; text-align: center; background: #fffefb; border: 1px solid #e8e6db; border-radius: 14px; box-shadow: var(--shadow); }
+    .day-card span { display: block; color: #a4ab9c; font: 8px Arial, sans-serif; letter-spacing: .14em; }
+    .day-card b { display: block; margin-top: 2px; color: var(--green-dark); font: 700 25px/1.1 Arial, sans-serif; }
+    .day-card small { margin-left: 3px; color: #71806d; font: 10px sans-serif; }
+    .notice { display: none; align-items: center; gap: 9px; margin: -4px 0 14px; padding: 10px 13px; color: #64734f; background: #f6f1dc; border: 1px solid #ebdfb2; border-radius: 10px; font-size: 10px; line-height: 1.5; }
+    .notice.show { display: flex; }
+    .notice.error { color: #8c5941; background: #fbefe4; border-color: #efd7c4; }
+    .status-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .status { min-height: 108px; padding: 13px 15px 11px; background: var(--white); border: 1px solid #e8e6db; border-radius: 13px; box-shadow: var(--shadow); }
+    .status-label { display: flex; align-items: center; gap: 7px; color: #939b90; font-size: 9px; }
+    .status-icon { font-size: 13px; }
+    .status-value { display: block; margin-top: 8px; color: var(--ink); font-size: 19px; letter-spacing: -.03em; }
+    .status small { display: block; overflow: hidden; margin-top: 5px; color: #a1a79d; font-size: 8px; white-space: nowrap; text-overflow: ellipsis; }
+    .xp-track { height: 4px; overflow: hidden; margin-top: 8px; border-radius: 4px; background: #e8ecdf; }
+    .xp-track i { display: block; height: 100%; background: #94b478; border-radius: inherit; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(310px, .9fr); align-items: start; gap: 16px; }
+    .panel { background: var(--white); border: 1px solid #e8e5d9; border-radius: 15px; box-shadow: var(--shadow); }
+    .field-panel { padding: 21px; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
+    .panel-head .eyebrow { margin-bottom: 5px; }
+    .panel-head h2 { margin: 0; color: var(--ink); font-size: 17px; letter-spacing: -.03em; }
+    .panel-head h2 small { margin-left: 5px; color: #929d89; font-size: 10px; font-weight: 400; }
+    .action-counter { display: grid; grid-template-columns: auto auto; align-items: center; column-gap: 12px; padding: 8px 11px; background: #f6f5ee; border-radius: 10px; }
+    .action-counter > span { color: #879181; font-size: 8px; }
+    .action-counter > b { grid-row: span 2; grid-column: 2; color: var(--green-dark); font: 700 19px Arial, sans-serif; }
+    .action-counter > b small { font: 9px sans-serif; }
+    .dots { display: flex; gap: 4px; margin-top: 5px; }
+    .dots i { width: 11px; height: 5px; background: #a9c092; border-radius: 6px; }
+    .dots i.used { background: #e4e1d5; }
+    .last-action .dots i:not(.used) { background: #e4a857; }
+    .weather-box { display: flex; align-items: center; gap: 11px; margin: 18px 0 15px; padding: 11px 13px; background: #f2f5e9; border: 1px solid #e8eddd; border-radius: 11px; }
+    .weather-icon { display: grid; place-items: center; flex: 0 0 39px; width: 39px; height: 39px; border-radius: 12px; background: #fffefb; font-size: 20px; }
+    .weather-text { display: flex; flex-direction: column; min-width: 94px; gap: 2px; }
+    .weather-text span { color: #98a08f; font-size: 8px; }
+    .weather-text b { color: #536848; font-size: 11px; }
+    .weather-text small { color: #929b89; font-size: 8px; }
+    .weather-divider { width: 1px; height: 34px; margin: 0 3px; background: #dce4d1; }
+    .event { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .event-icon { font-size: 17px; }
+    .event p { display: flex; flex-direction: column; gap: 3px; margin: 0; }
+    .event b { color: #69775f; font-size: 9px; }
+    .event small { color: #939b8c; font-size: 8px; line-height: 1.4; }
+    .plots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+    .plot { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 150px; overflow: hidden; padding: 14px 8px 12px; border: 1px solid #e3e3d5; border-radius: 12px; cursor: pointer; transition: transform .16s, border-color .16s, box-shadow .16s; }
+    .plot:hover { transform: translateY(-2px); border-color: #b6c89d; box-shadow: 0 5px 14px #667b4514; }
+    .plot.empty { background: repeating-linear-gradient(45deg, #f3efe3 0 9px, #f0ebdc 9px 18px); }
+    .plot.planted { background: linear-gradient(180deg, #f6f2e7, #efe9d9); }
+    .plot.ready { border-color: #b7c991; background: linear-gradient(150deg, #f7f5e5, #eaf0dc); }
+    .plot-number { position: absolute; top: 10px; left: 10px; color: #9c9b8a; font-size: 7px; }
+    .sprout { display: grid; place-items: center; width: 32px; height: 32px; margin-bottom: 7px; color: #8fa37e; background: #fffef9b8; border: 1px dashed #b5c2a6; border-radius: 50%; font-size: 18px; }
+    .plot-title { color: #777e6e; font-size: 10px; font-weight: 600; }
+    .plot-sub { margin-top: 4px; color: #a0a494; font-size: 8px; }
+    .crop-emoji { display: block; margin: 4px 0 5px; filter: drop-shadow(0 3px 2px #6c70401c); font-size: 34px; }
+    .plot.ready .crop-emoji { animation: bob 2s ease-in-out infinite; }
+    @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+    .plot .growth { width: 70%; height: 4px; overflow: hidden; margin-top: 7px; border-radius: 4px; background: #dfe1d2; }
+    .plot .growth i { display: block; height: 100%; background: #98b578; border-radius: inherit; }
+    .plot.ready .growth i { background: #e7b948; }
+    .field-hint { display: flex; align-items: center; gap: 7px; margin-top: 13px; color: #98a08e; font-size: 8px; line-height: 1.5; }
+    .field-hint span { color: #c5a54e; }
+    .side { display: grid; gap: 14px; }
+    .action-panel, .journal-panel { padding: 18px; }
+    .compact-head h2 { font-size: 14px; }
+    .ap-chip { padding: 5px 8px; color: #60734f; background: #eef3e6; border-radius: 7px; font: 700 10px Arial, sans-serif; }
+    .subheading { display: flex; justify-content: space-between; margin: 15px 0 8px; color: #65705e; font-size: 9px; font-weight: 700; }
+    .subheading small { color: #a2a899; font-size: 7px; font-weight: 400; }
+    .seed-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .seed { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 7px 8px; text-align: left; background: #faf9f2; border: 1px solid #eae8de; border-radius: 8px; cursor: pointer; }
+    .seed.selected { background: #f0f5e9; border-color: #b4c69e; box-shadow: inset 0 0 0 1px #e0ead5; }
+    .seed.locked { background: #f6f4ee; }
+    .seed-emoji { font-size: 16px; }
+    .seed-name { display: flex; flex: 1; flex-direction: column; min-width: 0; color: #687260; font-size: 8px; }
+    .seed-name small { overflow: hidden; margin-top: 2px; color: #a1a696; font-size: 7px; text-overflow: ellipsis; white-space: nowrap; }
+    .seed-price { color: #8b946f; font-size: 7px; white-space: nowrap; }
+    .crop-tip { min-height: 20px; margin: 8px 1px 0; color: #a0a697; font-size: 8px; line-height: 1.5; }
+    .action-list { display: grid; gap: 7px; margin-top: 11px; padding-top: 11px; border-top: 1px solid #eeece4; }
+    .action { display: flex; align-items: center; gap: 9px; width: 100%; padding: 9px 8px; text-align: left; background: #fffefb; border: 1px solid #edebe3; border-radius: 9px; cursor: pointer; }
+    .action:hover:not(:disabled) { background: #f8faf2; border-color: #d2dec2; }
+    .action-icon { display: grid; place-items: center; flex: 0 0 29px; width: 29px; height: 29px; border-radius: 9px; font-size: 14px; }
+    .blue { background: #edf4f5; }.yellow { background: #f8f2df; }.green { background: #edf3e7; color: var(--green); }.orange { background: #f7eee2; }
+    .action-copy { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+    .action-copy b { color: #5a6552; font-size: 8px; }
+    .action-copy small { overflow: hidden; color: #a1a798; font-size: 7px; text-overflow: ellipsis; white-space: nowrap; }
+    .action-cost { color: #9ba18f; font: 7px Arial, sans-serif; white-space: nowrap; }
+    .day-end-button { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 9px; width: 100%; margin-top: 8px; padding: 8px 10px; text-align: left; color: #fff1bd; background: #354966; border: 2px solid #526989; border-radius: 0; box-shadow: 2px 2px 0 #111a2b; cursor: pointer; }
+    .day-end-button:hover:not(:disabled) { background: #405777; border-color: #83a277; }
+    .day-end-icon { display: grid; place-items: center; width: 26px; height: 26px; background: #263752; font-size: 15px; }
+    .day-end-copy { display: grid; gap: 2px; }
+    .day-end-copy b { font-size: 8px; }
+    .day-end-copy small { color: #b7c8ce; font-size: 7px; }
+    .day-end-arrow { color: #c6e987; font-size: 15px; }
+    .journal-title { color: #9aaa89; font-size: 16px; }
+    .journal { display: grid; gap: 9px; margin: 14px 0 0; padding: 0; list-style: none; }
+    .journal li { display: flex; align-items: flex-start; gap: 8px; color: #818a7a; font-size: 8px; line-height: 1.55; }
+    .journal li i { flex: 0 0 6px; width: 6px; height: 6px; margin-top: 3px; background: #d6dacd; border-radius: 50%; }
+    .journal li i.latest { background: #96b17b; box-shadow: 0 0 0 3px #edf3e7; }
+    .journal-footer { margin-top: 13px; padding-top: 10px; color: #a3a99a; border-top: 1px solid #eeece4; font-size: 7px; }
+    .footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 20px; padding: 13px 2px; color: #a0a595; border-top: 1px solid #e4e1d6; font-size: 8px; }
+    .footer strong { color: #79836e; }
+    .field-scene { position: relative; overflow: hidden; margin: 18px -8px 0; border: 1px solid #d5e0bf; border-radius: 17px; background: #c8e7ed; box-shadow: inset 0 3px 15px #54765416; }
+    .farm-landscape { display: block; width: 100%; height: auto; aspect-ratio: 900 / 560; }
+    .scene-sun { transform-origin: center; animation: sun-glow 4s ease-in-out infinite; }
+    @keyframes sun-glow { 50% { opacity: .73; } }
+    .scene-cloud { animation: cloud-drift 23s ease-in-out infinite alternate; }
+    .scene-cloud.slow { animation-duration: 34s; animation-direction: alternate-reverse; }
+    @keyframes cloud-drift { to { transform: translateX(16px); } }
+    .tree-crown { transform-box: fill-box; transform-origin: bottom center; animation: tree-sway 5s ease-in-out infinite alternate; }
+    @keyframes tree-sway { to { transform: rotate(2deg); } }
+    .chicken-body { transform-box: fill-box; transform-origin: center; animation: chicken-bob 2.4s ease-in-out infinite; }
+    .chicken-two { animation-delay: -1.2s; }
+    @keyframes chicken-bob { 50% { transform: translateY(-1px); } }
+    .farmer-wave { transform-box: fill-box; transform-origin: 12% 18%; animation: farmer-wave 2.8s ease-in-out infinite; }
+    @keyframes farmer-wave { 0%,65%,100% { transform: rotate(0); } 75%,86% { transform: rotate(-15deg); } }
+    .field-plot { cursor: pointer; outline: none; }
+    .field-plot .plot-soil { fill: #a9663c; stroke: #895032; stroke-width: 3; transition: filter .2s, stroke .2s; }
+    .field-plot .plot-rim { fill: none; stroke: #d39a61; stroke-width: 5; stroke-linejoin: round; }
+    .field-plot .furrow { fill: none; stroke: #804b30; stroke-width: 2; opacity: .58; }
+    .field-plot .crop-bed { fill: #6f9c4d; stroke: #527a3b; stroke-width: 3; }
+    .field-plot:hover .plot-soil, .field-plot:focus .plot-soil { filter: brightness(1.13); stroke: #f5d166; }
+    .field-plot:focus .plot-rim { stroke: #fff0a0; }
+    .field-plot.plot-ready .crop-bed { fill: #83aa50; }
+    .field-plot .empty-plus { fill: #fff8df; stroke: #8ca16c; stroke-width: 2; }
+    .plot-glint { fill: #fff7b2; opacity: .9; animation: glint 1.6s ease-in-out infinite alternate; }
+    @keyframes glint { to { opacity: .18; transform: scale(.7); } }
+    .weather-bubble { position: absolute; top: 14px; left: 14px; display: flex; align-items: center; gap: 9px; max-width: min(300px, calc(100% - 28px)); padding: 9px 13px; border: 1px solid #ffffffc7; border-radius: 13px; background: #fffef0ed; box-shadow: 0 5px 15px #42604421; backdrop-filter: blur(6px); }
+    .weather-bubble-icon { font-size: 22px; }
+    .weather-bubble-copy { display: flex; flex-direction: column; gap: 2px; }
+    .weather-bubble-copy b { color: #516c42; font-size: 10px; }
+    .weather-bubble-copy small { color: #849078; font-size: 8px; line-height: 1.4; }
+    .scene-tip { position: absolute; right: 12px; bottom: 11px; max-width: 58%; padding: 7px 10px; border: 1px solid #ffffffa8; border-radius: 10px; color: #64734f; background: #fffef0dc; font-size: 8px; line-height: 1.5; text-align: right; backdrop-filter: blur(5px); }
+    .scene-day-sign { position: absolute; top: 14px; right: 14px; padding: 8px 12px; border: 2px solid #fff9d8; border-radius: 11px; color: #fffbe6; background: #648b4de8; box-shadow: 0 3px 8px #43553535; font-size: 9px; font-weight: 700; }
+    .day-transition { position: absolute; z-index: 4; top: 50%; left: 50%; display: grid; gap: 7px; width: min(330px, calc(100% - 24px)); padding: 17px 20px; border: 3px solid #fff1bd; color: #fff1bd; background: linear-gradient(180deg, #3f5b69f5, #263752f5); box-shadow: 5px 5px 0 #111a2b; text-align: center; opacity: 0; pointer-events: none; transform: translate(-50%, -42%) scale(.88); visibility: hidden; }
+    .day-transition.show { visibility: visible; animation: day-reveal 2.7s ease both; }
+    .day-transition-kicker { color: #c6e987; font: 700 9px monospace; letter-spacing: .16em; }
+    .day-transition strong { color: #ffe486; font: 700 clamp(25px, 5vw, 36px)/1.1 "Yu Gothic UI", sans-serif; }
+    .day-transition small { color: #d7e4c8; font-size: 9px; line-height: 1.5; }
+    @keyframes day-reveal { 0% { opacity: 0; transform: translate(-50%, -42%) scale(.88); } 12%,76% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -58%) scale(1.02); } }
+    .quest-card { display: grid; grid-template-columns: 31px minmax(0, 1fr) auto; align-items: center; gap: 8px; margin: 8px 0 10px; padding: 8px; border: 2px solid #526989; color: #fff1bd; background: #1f3345; box-shadow: 2px 2px 0 #111a2b; }
+    .quest-icon { display: grid; place-items: center; width: 29px; height: 29px; border: 1px solid #78926c; background: #354966; font-size: 16px; }
+    .quest-copy { display: grid; gap: 2px; min-width: 0; }
+    .quest-copy small { color: #a9c4a0; font-size: 7px; }
+    .quest-copy b { overflow: hidden; color: #fff1bd; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+    .quest-reward { padding: 5px 6px; border: 1px solid #8a9b5b; color: #ffe486; background: #405542; font: 700 9px monospace; white-space: nowrap; }
+    .quest-card.completed { border-color: #7eaa62; background: #294944; }
+    .quest-card.completed .quest-icon { border-color: #b7d77f; background: #4a704e; }
+    @media (prefers-reduced-motion: reduce) {
+      .day-transition.show { animation: none; opacity: 1; transform: translate(-50%, -50%); }
+    }
+    @media (max-width: 900px) { .main { width: 92%; padding-top: 30px; }.layout { grid-template-columns: 1fr; }.side { grid-template-columns: 1fr .8fr; align-items: start; } }
+    @media (max-width: 600px) {
+      .topbar { height: 63px; padding: 0 4%; }.brand-mark { width: 34px; height: 34px; }.brand b { font-size: 13px; }.topbar-right { gap: 12px; }.season-pill { padding: 7px 9px; font-size: 8px; }
+      .main { width: 92%; padding-top: 23px; }.welcome { align-items: center; }.welcome h1 { font-size: 22px; }.welcome-copy { max-width: 220px; font-size: 9px; line-height: 1.6; }.day-card { min-width: 82px; padding: 8px 9px; }.day-card b { font-size: 21px; }
+      .status-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }.status { min-height: 99px; padding: 11px; }.status small { font-size: 7px; }
+      .field-panel { padding: 14px; }.panel-head h2 { font-size: 15px; }.weather-box { flex-wrap: wrap; gap: 8px; padding: 10px; }.weather-text { min-width: 75px; }.weather-text small { max-width: 140px; line-height: 1.4; }.weather-divider { height: 30px; margin: 0 1px; }.event { flex: 1 1 100%; padding-top: 7px; border-top: 1px solid #dfe7d5; }
+      .plots { gap: 7px; }.plot { min-height: 120px; padding: 11px 4px; }.crop-emoji { font-size: 29px; }.side { grid-template-columns: 1fr; }.action-panel, .journal-panel { padding: 15px; }.footer { flex-wrap: wrap; font-size: 7px; }.footer span:last-child { flex-basis: 100%; }
+    }
+    @media (max-width: 370px) { .season-pill { display: none; }.welcome h1 { font-size: 20px; }.day-card { min-width: 72px; }.plot { min-height: 110px; }.seed { padding: 6px 5px; }.seed-emoji { font-size: 14px; }.seed-name { font-size: 7px; } }
+    :root {
+      --paper: #17233a;
+      --white: #263752;
+      --ink: #fff1bd;
+      --green: #83c75c;
+      --green-dark: #f4cb70;
+      --shadow: 0 4px 0 #10182a;
+      color: #fff1bd;
+      background: #17233a;
+      font-family: "Yu Gothic UI", Meiryo, sans-serif;
+    }
+    body { background: #17233a; image-rendering: pixelated; }
+    button { image-rendering: pixelated; }
+    .topbar { height: 57px; padding: 0 2.5%; color: #fff1bd; background: #263752; border-bottom: 4px solid #111a2b; box-shadow: 0 3px 0 #354966 inset; }
+    .brand { gap: 8px; }
+    .brand-mark { width: 35px; height: 35px; border: 3px solid #111a2b; border-radius: 0; background: #83c75c; box-shadow: inset 3px 3px #c5ee74; }
+    .brand b { font-size: 13px; letter-spacing: .04em; }
+    .brand small { color: #b7c8ce; font-size: 7px; }
+    .topbar-right { gap: 10px; }
+    .season-pill { padding: 7px 10px; color: #fff1bd; border: 2px solid #526989; border-radius: 0; background: #354966; font-size: 9px; }
+    .reset-button { padding: 7px 10px; color: #fff1bd; border: 2px solid #526989; background: #354966; font-size: 9px; }
+    .main { width: 97%; max-width: none; padding: 8px 0 10px; }
+    .welcome { align-items: center; margin: 0 0 7px; }
+    .welcome .eyebrow, .welcome-copy { display: none; }
+    .welcome h1 { color: #fff1bd; font-size: 18px; letter-spacing: 0; }
+    .day-card { min-width: 92px; padding: 5px 9px; border: 2px solid #526989; border-radius: 0; background: #263752; box-shadow: 2px 2px 0 #111a2b; }
+    .day-card span { color: #b7c8ce; font-size: 6px; }
+    .day-card b { margin-top: 1px; color: #ffe486; font-size: 18px; }
+    .day-card small { color: #fff1bd; font-size: 8px; }
+    .notice { margin: 4px 0 7px; padding: 7px 10px; border: 2px solid #b6a65e; border-radius: 0; background: #34445a; color: #fff1bd; font-size: 9px; }
+    .notice.error { border-color: #db7760; background: #503447; color: #ffe0ba; }
+    .status-grid { gap: 6px; margin-bottom: 7px; }
+    .status { display: grid; grid-template-columns: 26px 1fr; align-items: center; gap: 0 7px; min-height: 42px; padding: 5px 8px; border: 2px solid #526989; border-radius: 0; background: #263752; box-shadow: 2px 2px 0 #111a2b; }
+    .status-label { grid-row: 1 / span 2; justify-content: center; font-size: 0; }
+    .status-icon { font-size: 19px; image-rendering: pixelated; }
+    .status-value { margin: 0; color: #ffe486; font: 700 14px/1.1 "Yu Gothic UI", sans-serif; letter-spacing: 0; }
+    .status small { display: none; }
+    .xp-track { grid-column: 2; height: 4px; margin: 3px 0 0; border-radius: 0; background: #111a2b; }
+    .xp-track i { border-radius: 0; background: #83c75c; }
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 7px; }
+    .panel { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+    .field-panel { padding: 0; }
+    .field-panel > .panel-head { display: none; }
+    .field-scene { height: clamp(540px, calc(100vh - 130px), 800px); margin: 0; border: 4px solid #b39356; border-radius: 0; background: #8c997b; box-shadow: 0 0 0 4px #111a2b, inset 0 0 0 3px #ddd09a; image-rendering: pixelated; }
+    .farm-landscape { width: 100%; height: 100%; aspect-ratio: auto; shape-rendering: crispEdges; image-rendering: pixelated; }
+    .farm-landscape #back-hill { fill: #8f8a68; }
+    .farm-landscape #front-hill { fill: #777954; }
+    .farm-landscape #field-ground { fill: #777249; }
+    .farm-landscape.restored #back-hill { fill: #9cc96c; }
+    .farm-landscape.restored #front-hill { fill: #75ad57; }
+    .farm-landscape.restored #field-ground { fill: #75b957; }
+    .farm-landscape.restored #house-wall { fill: #df9552; stroke: #a95c42; }
+    .farm-landscape.restored #house-roof { fill: #a84f48; stroke: #783e42; }
+    .farm-landscape.restored .house-window { fill: #9cd8d2; stroke: #fff0bd; }
+    .farm-landscape.restored .house-muntin { fill: #fff0bd; }
+    .farm-landscape.developed #house-wall { fill: #f0bf67; stroke: #9b6041; }
+    .farm-landscape.developed #house-roof { fill: #bb5c49; stroke: #783e42; }
+    .farm-landscape.developed #pasture-ground { fill: #97c966; }
+    .farm-landscape[data-season="summer"] #back-hill { fill: #8a8c63; }
+    .farm-landscape[data-season="summer"] #front-hill { fill: #747c50; }
+    .farm-landscape[data-season="summer"] #field-ground { fill: #7b784a; }
+    .farm-landscape[data-season="autumn"] #back-hill { fill: #998351; }
+    .farm-landscape[data-season="autumn"] #front-hill { fill: #897447; }
+    .farm-landscape[data-season="autumn"] #field-ground { fill: #8d784b; }
+    .farm-landscape[data-season="winter"] #back-hill { fill: #9aa091; }
+    .farm-landscape[data-season="winter"] #front-hill { fill: #888c80; }
+    .farm-landscape[data-season="winter"] #field-ground { fill: #898b7d; }
+    .farm-landscape[data-season="summer"].restored #back-hill { fill: #86bd57; }
+    .farm-landscape[data-season="summer"].restored #front-hill { fill: #5d9c4a; }
+    .farm-landscape[data-season="summer"].restored #field-ground { fill: #62aa49; }
+    .farm-landscape[data-season="summer"].developed #pasture-ground { fill: #83b85b; }
+    .farm-landscape[data-season="autumn"].restored #back-hill { fill: #c2a15c; }
+    .farm-landscape[data-season="autumn"].restored #front-hill { fill: #ba8d4e; }
+    .farm-landscape[data-season="autumn"].restored #field-ground { fill: #c39b53; }
+    .farm-landscape[data-season="autumn"].developed #pasture-ground { fill: #ae9b52; }
+    .farm-landscape[data-season="winter"].restored #back-hill { fill: #b2c4ae; }
+    .farm-landscape[data-season="winter"].restored #front-hill { fill: #8ca38e; }
+    .farm-landscape[data-season="winter"].restored #field-ground { fill: #a4b8a5; }
+    .farm-landscape[data-season="winter"].developed #pasture-ground { fill: #a8b6a4; }
+    .weather-bubble { top: 10px; left: 10px; gap: 5px; max-width: 44%; padding: 5px 7px; border: 2px solid #5b654d; border-radius: 0; background: #fff1bd; box-shadow: 3px 3px 0 #111a2b; }
+    .weather-bubble-icon { font-size: 19px; }
+    .weather-bubble-copy b { color: #33475e; font-size: 8px; }
+    .weather-bubble-copy small { color: #4a6070; font-size: 7px; }
+    .scene-day-sign { top: 10px; right: 10px; padding: 6px 8px; border: 2px solid #fff1bd; border-radius: 0; background: #344e62; box-shadow: 3px 3px 0 #111a2b; font: 700 8px monospace; }
+    .day-transition { border-width: 3px; box-shadow: 4px 4px 0 #111a2b; }
+    .quest-card { margin: 5px 0 6px; padding: 5px; gap: 5px; }
+    .quest-icon { width: 24px; height: 24px; font-size: 14px; }
+    .quest-copy small { font-size: 6px; }
+    .quest-copy b { font-size: 7px; }
+    .quest-reward { padding: 3px 4px; font-size: 7px; }
+    .scene-tip { right: 10px; bottom: 10px; max-width: 48%; padding: 5px 7px; border: 2px solid #5b654d; border-radius: 0; color: #33475e; background: #fff1bdf0; font-size: 7px; box-shadow: 3px 3px 0 #111a2b; }
+    .field-hint { display: none; }
+    .action-counter { position: absolute; z-index: 3; right: 11px; top: 55px; display: flex; gap: 5px; padding: 5px 7px; border: 2px solid #586b73; border-radius: 0; background: #fff1bd; box-shadow: 3px 3px 0 #111a2b; }
+    .action-counter > span { display: none; }
+    .action-counter > b { grid-row: auto; grid-column: auto; color: #344962; font: 700 11px monospace; }
+    .action-counter > b small { font-size: 8px; }
+    .dots { align-items: center; margin: 0; }
+    .dots i { width: 12px; height: 12px; border: 2px solid #485b63; border-radius: 0; background: #83c75c; }
+    .dots i.used { background: #ba8f62; }
+    .last-action .dots i:not(.used) { background: #eb9462; }
+    .field-plot .plot-soil { fill: #9c6039; stroke: #643f30; stroke-width: 6; }
+    .field-plot .plot-rim { stroke: #e2b665; stroke-width: 8; }
+    .field-plot .furrow { stroke: #71442e; stroke-width: 4; }
+    .field-plot .crop-bed { fill: #579348; stroke: #356b46; stroke-width: 5; }
+    .field-plot:hover .plot-soil, .field-plot:focus .plot-soil { filter: none; stroke: #ffe486; }
+    .field-plot:focus .plot-rim { stroke: #fff1bd; }
+    .plot-glint { animation: none; }
+    .side { grid-template-columns: minmax(0, 1.4fr) minmax(220px, .7fr); gap: 7px; align-items: stretch; }
+    .action-panel, .journal-panel { padding: 7px 9px; border: 2px solid #526989; background: #263752; box-shadow: 2px 2px 0 #111a2b; }
+    .panel-head { gap: 8px; }
+    .compact-head h2 { color: #fff1bd; font-size: 10px; }
+    .compact-head .eyebrow { display: none; }
+    .ap-chip { padding: 3px 5px; border: 1px solid #647a8b; border-radius: 0; color: #ffe486; background: #354966; font: 700 8px monospace; }
+    .subheading { margin: 6px 0 4px; color: #d3e2be; font-size: 8px; }
+    .seed-list { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+    .seed { justify-content: center; min-height: 35px; padding: 4px; border: 1px solid #61748a; border-radius: 0; background: #354966; }
+    .seed.selected { border: 2px solid #ffe486; background: #4e674f; box-shadow: none; }
+    .seed-emoji { font-size: 19px; }
+    .seed-name { display: none; }
+    .seed-price { color: #ffe486; font-size: 7px; }
+    .seed.locked { background: #303e54; }
+    .crop-tip { display: none; }
+    .action-list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-top: 6px; padding-top: 6px; border-color: #526989; }
+    .action { flex-direction: column; justify-content: center; gap: 3px; min-height: 49px; padding: 4px 3px; border: 1px solid #61748a; border-radius: 0; background: #354966; text-align: center; }
+    .action:hover:not(:disabled) { background: #4a624f; border-color: #ffe486; }
+    .action-icon { flex-basis: auto; width: auto; height: auto; background: transparent !important; font-size: 20px; }
+    .action-copy { flex: 0 0 auto; align-items: center; }
+    .action-copy b { color: #fff1bd; font-size: 7px; font-weight: 500; }
+    .action-copy small, .action-cost { display: none; }
+    .journal-title { color: #ffe486; font-size: 13px; }
+    .journal { gap: 4px; margin-top: 6px; }
+    .journal li { gap: 5px; color: #d3e2be; font-size: 7px; line-height: 1.35; }
+    .journal li i { flex-basis: 5px; width: 5px; height: 5px; }
+    .journal-footer { display: none; }
+    .footer { margin-top: 7px; padding: 7px 2px; color: #a8c3d0; border-color: #344966; font-size: 7px; }
+    @media (max-width: 760px) {
+      .main { width: 98%; padding-top: 6px; }
+      .field-scene { height: clamp(220px, calc((100vw - 20px) * .67), 460px); }
+      .side { grid-template-columns: 1fr; }
+      .journal-panel { display: none; }
+      .action-panel { padding: 6px 8px; }
+      .action-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .status { min-height: 38px; padding: 4px 6px; }
+      .status-icon { font-size: 16px; }
+      .status-value { font-size: 12px; }
+      .weather-bubble { max-width: 50%; }
+      .scene-tip { max-width: 50%; }
+    }
+    @media (max-width: 480px) {
+      .topbar { height: 49px; }
+      .brand-mark { width: 29px; height: 29px; font-size: 17px; }
+      .brand b { font-size: 11px; }
+      .brand small { font-size: 6px; }
+      .season-pill { padding: 5px 6px; font-size: 7px; }
+      .reset-button { padding: 5px 6px; font-size: 7px; }
+      .welcome h1 { font-size: 14px; }
+      .day-card { min-width: 74px; padding: 4px 5px; }
+      .day-card span { font-size: 5px; }
+      .day-card b { font-size: 14px; }
+      .day-card small { font-size: 7px; }
+      .status-grid { gap: 4px; }
+      .status { grid-template-columns: 20px 1fr; min-height: 34px; padding: 3px 5px; }
+      .status-icon { font-size: 14px; }
+      .status-value { font-size: 11px; }
+      .field-scene { height: clamp(220px, calc((100vw - 20px) * .67), 460px); border-width: 3px; }
+      .weather-bubble { top: 6px; left: 6px; gap: 3px; max-width: 52%; padding: 3px 5px; }
+      .weather-bubble-icon { font-size: 15px; }
+      .weather-bubble-copy b { font-size: 6px; }
+      .weather-bubble-copy small { font-size: 5px; }
+      .scene-day-sign { top: 6px; right: 6px; padding: 4px 5px; font-size: 6px; }
+      .action-counter { right: 6px; top: 41px; gap: 3px; padding: 3px 5px; }
+      .action-counter > b { font-size: 8px; }
+      .dots { gap: 2px; }
+      .dots i { width: 8px; height: 8px; border-width: 1px; }
+      .scene-tip { right: 6px; bottom: 6px; max-width: 52%; padding: 3px 5px; font-size: 5px; }
+      .action-panel { padding: 5px; }
+      .seed-list { gap: 3px; }
+      .seed { min-height: 29px; padding: 2px; }
+      .seed-emoji { font-size: 16px; }
+      .seed-price { font-size: 6px; }
+      .action-list { gap: 3px; margin-top: 4px; padding-top: 4px; }
+      .action { min-height: 38px; padding: 2px; }
+      .action-icon { font-size: 16px; }
+      .action-copy b { font-size: 6px; }
+      .notice { font-size: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">🌿</span><span><b>こもれび</b><small>FARM DAYS</small></span></div>
+    <div class="topbar-right"><span class="season-pill"><span id="season-icon">🌸</span><span id="season-label">春 1/7日</span></span><button class="reset-button" data-action="reset">はじめから</button></div>
+  </header>
+  <main class="main">
+    <section class="welcome">
+      <div><p class="eyebrow">YOUR LITTLE FARM</p><h1 id="welcome-title">荒れた農園に、もう一度。</h1><p class="welcome-copy" id="welcome-copy">使える畑はひとつ。ここから立て直そう。</p></div>
+      <div class="day-card"><span>FARM DAY</span><b id="day"></b></div>
+    </section>
+    <div class="notice" id="notice" role="status" aria-live="polite"></div>
+    <section class="status-grid" id="stats" aria-label="農園の状況"></section>
+    <div class="layout">
+      <section class="field-panel panel">
+        <div class="panel-head">
+          <div><p class="eyebrow">THE FIELD</p><h2>わたしの畑 <small id="plot-count"></small></h2></div>
+        </div>
+        <div class="field-scene" id="field-scene" aria-label="こもれび農園の風景">
+          <div class="weather-bubble" id="weather"></div>
+          <div class="action-counter" id="action-counter"></div>
+          <span class="scene-day-sign" id="scene-day"></span>
+          <div class="day-transition" id="day-transition" role="status" aria-live="polite" aria-atomic="true">
+            <span class="day-transition-kicker">🌅 NEW MORNING</span>
+            <strong id="day-transition-title"></strong>
+            <small id="day-transition-caption"></small>
+          </div>
+          <svg id="farm-landscape" class="farm-landscape" viewBox="0 0 1300 650" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="scene-title scene-description">
+            <title id="scene-title">こもれび農園</title>
+            <desc id="scene-description">荒れた農園を、残された畑から立て直していく風景です。</desc>
+            <rect width="1300" height="650" fill="#8a9b9e"/>
+            <rect y="0" width="1300" height="112" fill="#91aaad"/>
+            <rect y="112" width="1300" height="58" fill="#a9b8ae"/>
+            <g shape-rendering="crispEdges">
+              <g class="scene-sun"><rect x="735" y="44" width="64" height="64" fill="#d8c17c"/><rect x="751" y="60" width="32" height="32" fill="#eee0a9"/></g>
+              <g class="scene-cloud" fill="#d6d4c3"><rect x="147" y="76" width="92" height="24"/><rect x="163" y="60" width="58" height="44"/><rect x="188" y="52" width="36" height="32"/></g>
+              <g class="scene-cloud slow" fill="#e0ddce"><rect x="441" y="55" width="75" height="20"/><rect x="457" y="39" width="42" height="37"/></g>
+              <path id="back-hill" d="M0 250H48V218H144V194H224V228H296V190H384V214H456V178H536V214H624V194H704V226H784V190H864V218H900H1300V390H0Z" fill="#8f8a68"/>
+              <path id="front-hill" d="M0 288H87V260H174V282H261V239H337V267H415V230H507V263H590V238H681V274H766V248H852V278H900H1300V420H0Z" fill="#777954"/>
+              <rect id="field-ground" x="0" y="319" width="1300" height="331" fill="#777249"/>
+              <path d="M606 650V504H634V458H670V418H704V372H728V319H755V289H801V318H789V374H764V420H738V461H713V510H689V650Z" fill="#a58d69"/>
+              <g class="tree-crown" shape-rendering="crispEdges">
+                <rect x="62" y="220" width="22" height="71" fill="#744b37"/><rect x="46" y="246" width="55" height="10" fill="#744b37"/>
+                <rect x="29" y="218" width="38" height="30" fill="#65684c"/><rect x="53" y="190" width="48" height="48" fill="#72734e"/><rect x="82" y="215" width="46" height="32" fill="#62674b"/><rect x="45" y="201" width="49" height="38" fill="#85805a"/>
+                <rect x="58" y="211" width="9" height="9" fill="#aa8b55"/><rect x="91" y="225" width="8" height="8" fill="#aa8b55"/>
+              </g>
+              <g shape-rendering="crispEdges">
+                <rect x="410" y="241" width="12" height="52" fill="#79543a"/><rect x="398" y="253" width="37" height="9" fill="#79543a"/>
+                <rect x="384" y="231" width="30" height="24" fill="#69694d"/><rect x="407" y="207" width="40" height="40" fill="#797950"/><rect x="433" y="224" width="33" height="27" fill="#62674b"/>
+                <rect x="417" y="218" width="8" height="8" fill="#aa8b55"/><rect x="440" y="230" width="7" height="7" fill="#927a4d"/>
+              </g>
+              <g fill="#5b6348">
+                <rect x="8" y="247" width="45" height="38"/><rect x="31" y="228" width="45" height="40"/><rect x="67" y="247" width="39" height="39"/>
+                <rect x="438" y="245" width="39" height="34"/><rect x="461" y="222" width="51" height="45"/><rect x="500" y="246" width="44" height="37"/>
+                <rect x="824" y="247" width="45" height="41"/><rect x="855" y="255" width="45" height="38"/>
+              </g>
+              <g shape-rendering="crispEdges">
+                <rect x="636" y="234" width="197" height="16" fill="#61564a"/>
+                <rect id="house-wall" x="657" y="250" width="157" height="130" fill="#a48a68" stroke="#70604e" stroke-width="6"/>
+                <path id="house-roof" d="M633 256V231H659V205H686V179H713V153H741V137H768V153H796V179H823V205H850V231H876V256Z" fill="#66594d" stroke="#4c4941" stroke-width="6"/>
+                <rect class="house-window" x="684" y="272" width="30" height="31" fill="#63685e" stroke="#a99b78" stroke-width="6"/><rect class="house-muntin" x="698" y="272" width="5" height="31" fill="#a99b78"/><rect class="house-muntin" x="684" y="285" width="30" height="5" fill="#a99b78"/>
+                <rect class="house-window" x="755" y="272" width="30" height="31" fill="#63685e" stroke="#a99b78" stroke-width="6"/><rect class="house-muntin" x="768" y="272" width="5" height="31" fill="#a99b78"/><rect class="house-muntin" x="755" y="285" width="30" height="5" fill="#a99b78"/>
+                <rect x="718" y="290" width="39" height="90" fill="#784637" stroke="#f0c77c" stroke-width="5"/><rect x="735" y="295" width="5" height="85" fill="#c69359"/><rect x="720" y="331" width="35" height="5" fill="#c69359"/>
+                <rect x="652" y="247" width="178" height="8" fill="#f1c072"/>
+              </g>
+              <g id="ruin-layer">
+                <g transform="translate(108 333)" fill="#a99a78" shape-rendering="crispEdges">
+                  <rect x="-7" y="-25" width="98" height="6"/><rect x="112" y="-25" width="89" height="6"/><rect x="222" y="-25" width="58" height="6"/><rect x="300" y="-25" width="82" height="6"/><rect x="414" y="-25" width="105" height="6"/>
+                  <rect x="-7" y="-11" width="65" height="6"/><rect x="79" y="-11" width="123" height="6"/><rect x="224" y="-11" width="91" height="6"/><rect x="340" y="-11" width="55" height="6"/><rect x="420" y="-11" width="99" height="6"/>
+                  <rect x="0" y="-32" width="7" height="31"/><rect x="31" y="-32" width="7" height="35"/><rect x="62" y="-25" width="7" height="25"/><rect x="93" y="-32" width="7" height="34"/><rect x="124" y="-20" width="7" height="22"/><rect x="155" y="-32" width="7" height="35"/><rect x="186" y="-32" width="7" height="28"/><rect x="217" y="-15" width="7" height="20"/><rect x="248" y="-32" width="7" height="35"/><rect x="279" y="-32" width="7" height="22"/><rect x="310" y="-32" width="7" height="34"/><rect x="341" y="-22" width="7" height="25"/><rect x="372" y="-32" width="7" height="35"/><rect x="403" y="-32" width="7" height="18"/><rect x="434" y="-32" width="7" height="35"/><rect x="465" y="-26" width="7" height="25"/><rect x="496" y="-32" width="7" height="35"/>
+                  <path d="M286-4L318-26L322-20L294 0Z" fill="#786b55"/>
+                </g>
+                <g transform="translate(0 0)" shape-rendering="crispEdges">
+                  <rect x="681" y="190" width="17" height="11" fill="#4e4b42"/>
+                  <rect x="696" y="194" width="10" height="9" fill="#d0bd8e"/>
+                  <rect x="807" y="205" width="18" height="12" fill="#4e4b42"/>
+                  <rect x="681" y="276" width="36" height="6" fill="#806143"/><rect x="681" y="290" width="36" height="6" fill="#806143"/>
+                  <rect x="752" y="276" width="36" height="6" fill="#806143"/><rect x="752" y="290" width="36" height="6" fill="#806143"/>
+                  <path d="M736 312H741V326H750V331H745V347H740V332H733V326H736Z" fill="#75624b"/>
+                  <rect x="52" y="458" width="18" height="9" fill="#675e49"/><rect x="65" y="453" width="11" height="7" fill="#675e49"/>
+                  <rect x="337" y="487" width="24" height="11" fill="#655c47"/><rect x="357" y="480" width="15" height="10" fill="#655c47"/>
+                  <rect x="514" y="472" width="17" height="9" fill="#665d48"/><rect x="526" y="466" width="12" height="8" fill="#665d48"/>
+                  <g fill="#6e6945">
+                    <rect x="148" y="493" width="7" height="24"/><rect x="141" y="501" width="9" height="7"/><rect x="155" y="496" width="10" height="6"/><rect x="134" y="509" width="8" height="6"/>
+                    <rect x="274" y="530" width="7" height="22"/><rect x="266" y="537" width="10" height="7"/><rect x="281" y="533" width="11" height="6"/>
+                    <rect x="452" y="507" width="7" height="24"/><rect x="443" y="515" width="11" height="7"/><rect x="459" y="511" width="11" height="6"/>
+                    <rect x="773" y="495" width="8" height="25"/><rect x="764" y="503" width="11" height="7"/><rect x="781" y="500" width="10" height="6"/>
+                  </g>
+                </g>
+              </g>
+              <g id="repair-layer" display="none">
+                <g transform="translate(108 333)" fill="#e0c98e" shape-rendering="crispEdges">
+                  <rect x="-7" y="-25" width="519" height="6"/><rect x="-7" y="-11" width="519" height="6"/>
+                  <rect x="0" y="-32" width="7" height="35"/><rect x="31" y="-32" width="7" height="35"/><rect x="62" y="-32" width="7" height="35"/><rect x="93" y="-32" width="7" height="35"/><rect x="124" y="-32" width="7" height="35"/><rect x="155" y="-32" width="7" height="35"/><rect x="186" y="-32" width="7" height="35"/><rect x="217" y="-32" width="7" height="35"/><rect x="248" y="-32" width="7" height="35"/><rect x="279" y="-32" width="7" height="35"/><rect x="310" y="-32" width="7" height="35"/><rect x="341" y="-32" width="7" height="35"/><rect x="372" y="-32" width="7" height="35"/><rect x="403" y="-32" width="7" height="35"/><rect x="434" y="-32" width="7" height="35"/><rect x="465" y="-32" width="7" height="35"/><rect x="496" y="-32" width="7" height="35"/>
+                </g>
+                <g fill="#86a55a" shape-rendering="crispEdges">
+                  <rect x="175" y="482" width="6" height="17"/><rect x="167" y="487" width="8" height="6"/><rect x="181" y="486" width="8" height="6"/>
+                  <rect x="350" y="514" width="6" height="17"/><rect x="342" y="519" width="8" height="6"/><rect x="356" y="518" width="8" height="6"/>
+                  <rect x="520" y="482" width="6" height="17"/><rect x="512" y="487" width="8" height="6"/><rect x="526" y="486" width="8" height="6"/>
+                </g>
+              </g>
+              <g id="scene-plots" aria-label="畑"></g>
+              <g id="farm-animals" display="none">
+                <path d="M900 466H1018M900 466V490M1018 466V490" stroke="#d7bb78" stroke-width="5"/>
+                <path d="M900 488H1018M900 488V505M1018 488V505" stroke="#b89960" stroke-width="4"/>
+                <g transform="translate(920 385)" shape-rendering="crispEdges">
+                  <rect x="2" y="52" width="82" height="5" fill="#4d793e"/>
+                  <path d="M0 19H10V10H20V3H60V10H70V19H80V26H0Z" fill="#9b4e43" stroke="#743e40" stroke-width="3"/>
+                  <rect x="7" y="19" width="66" height="33" fill="#c47b49" stroke="#754943" stroke-width="3"/>
+                  <rect x="17" y="29" width="15" height="13" fill="#364b57"/>
+                  <rect x="44" y="31" width="16" height="21" fill="#704638"/>
+                  <rect x="50" y="32" width="3" height="20" fill="#c69359"/>
+                  <rect x="18" y="44" width="10" height="4" fill="#f0c77c"/>
+                </g>
+                <g transform="translate(944 428)" shape-rendering="crispEdges">
+                  <g class="chicken-body">
+                    <rect x="-17" y="0" width="5" height="7" fill="#f7e8ba"/>
+                    <rect x="-12" y="-3" width="23" height="17" fill="#fff0c5"/>
+                    <rect x="-4" y="-10" width="17" height="11" fill="#fff0c5"/>
+                    <rect x="-8" y="3" width="12" height="7" fill="#e8d8a8"/>
+                    <rect x="1" y="-15" width="4" height="5" fill="#d96654"/>
+                    <rect x="6" y="-13" width="5" height="4" fill="#d96654"/>
+                    <rect x="8" y="-7" width="3" height="3" fill="#332d35"/>
+                    <rect x="13" y="-3" width="8" height="4" fill="#e7aa4b"/>
+                    <rect x="-7" y="14" width="3" height="8" fill="#d79a45"/>
+                    <rect x="5" y="14" width="3" height="8" fill="#d79a45"/>
+                    <rect x="-10" y="21" width="6" height="2" fill="#d79a45"/>
+                    <rect x="3" y="21" width="6" height="2" fill="#d79a45"/>
+                  </g>
+                </g>
+                <g transform="translate(983 437) scale(.82)" shape-rendering="crispEdges">
+                  <g class="chicken-body chicken-two">
+                    <rect x="-17" y="0" width="5" height="7" fill="#f7e8ba"/>
+                    <rect x="-12" y="-3" width="23" height="17" fill="#fff0c5"/>
+                    <rect x="-4" y="-10" width="17" height="11" fill="#fff0c5"/>
+                    <rect x="-8" y="3" width="12" height="7" fill="#e8d8a8"/>
+                    <rect x="1" y="-15" width="4" height="5" fill="#d96654"/>
+                    <rect x="6" y="-13" width="5" height="4" fill="#d96654"/>
+                    <rect x="8" y="-7" width="3" height="3" fill="#332d35"/>
+                    <rect x="13" y="-3" width="8" height="4" fill="#e7aa4b"/>
+                    <rect x="-7" y="14" width="3" height="8" fill="#d79a45"/>
+                    <rect x="5" y="14" width="3" height="8" fill="#d79a45"/>
+                    <rect x="-10" y="21" width="6" height="2" fill="#d79a45"/>
+                    <rect x="3" y="21" width="6" height="2" fill="#d79a45"/>
+                  </g>
+                </g>
+                <g id="livestock-yard" display="none" shape-rendering="crispEdges">
+                  <path id="pasture-ground" d="M1016 425H1182V616H1016Z" fill="#7fae58" stroke="#587b43" stroke-width="5"/>
+                  <path d="M1020 472H1178M1020 491H1178M1020 472V615M1178 472V615" fill="none" stroke="#dcc184" stroke-width="5"/>
+                  <path d="M1021 500H1178M1021 558H1178" fill="none" stroke="#a27b4f" stroke-width="4"/>
+                  <g transform="translate(1032 351)">
+                    <rect x="-7" y="78" width="120" height="10" fill="#47643d"/>
+                    <rect x="0" y="29" width="105" height="51" fill="#d5a35b" stroke="#81543c" stroke-width="5"/>
+                    <path d="M-12 34V22H2V10H17V-2H36V-13H61V-2H82V10H99V22H116V34Z" fill="#9d5145" stroke="#663d3d" stroke-width="5"/>
+                    <rect x="39" y="47" width="28" height="33" fill="#704638" stroke="#f0c77c" stroke-width="4"/>
+                    <rect x="14" y="43" width="16" height="15" fill="#7ec2b1" stroke="#fff0bd" stroke-width="3"/>
+                    <rect x="76" y="43" width="16" height="15" fill="#7ec2b1" stroke="#fff0bd" stroke-width="3"/>
+                  </g>
+                  <g transform="translate(1095 595)">
+                    <rect width="62" height="23" fill="#fff1bd" stroke="#574637" stroke-width="4"/>
+                    <path d="M7 18V7H12V5H17V9H21V18M30 18V6H35V9H40V5H46V18" fill="none" stroke="#65824b" stroke-width="3"/>
+                  </g>
+                </g>
+              </g>
+              <g id="completion-decor" display="none" shape-rendering="crispEdges">
+                <rect x="751" y="106" width="5" height="41" fill="#81543c"/>
+                <path d="M756 108H804V132H756Z" fill="#83c75c" stroke="#36553a" stroke-width="4"/>
+                <path d="M767 115H773V121H767ZM781 115H787V121H781ZM795 115H801V121H795Z" fill="#fff1bd"/>
+              </g>
+              <g transform="translate(807 351)" shape-rendering="crispEdges">
+                <rect x="-26" y="53" width="56" height="7" fill="#594333"/>
+                <rect x="-16" y="31" width="34" height="23" fill="#4b7693"/><rect x="-13" y="37" width="10" height="9" fill="#dbe8cc"/>
+                <rect x="-20" y="12" width="40" height="22" fill="#f0c18c"/><rect x="-20" y="5" width="40" height="13" fill="#725038"/><rect x="-14" y="13" width="5" height="5" fill="#3c3540"/><rect x="7" y="13" width="5" height="5" fill="#3c3540"/><rect x="-4" y="22" width="9" height="3" fill="#ba6957"/>
+                <rect x="-24" y="4" width="48" height="8" fill="#e9b955"/><rect x="-17" y="-8" width="34" height="14" fill="#efc85e"/><rect x="-10" y="-16" width="20" height="10" fill="#dca64f"/>
+                <rect x="-20" y="31" width="40" height="19" fill="#638ab1"/><rect x="-14" y="49" width="10" height="8" fill="#638ab1"/><rect x="7" y="49" width="10" height="8" fill="#638ab1"/>
+                <g class="farmer-wave"><rect x="15" y="30" width="9" height="18" fill="#f0c18c"/><rect x="21" y="17" width="8" height="18" fill="#638ab1"/><rect x="25" y="5" width="8" height="15" fill="#f0c18c"/><rect x="26" y="-4" width="7" height="11" fill="#f0c18c"/></g>
+              </g>
+              <g fill="#ffe89a" shape-rendering="crispEdges"><rect x="507" y="300" width="5" height="5"/><rect x="527" y="321" width="4" height="4"/><rect x="489" y="330" width="5" height="5"/><rect x="504" y="289" width="3" height="13"/><rect x="499" y="294" width="13" height="3"/></g>
+            </g>
+          </svg>
+          <div class="scene-tip" id="scene-tip"></div>
+        </div>
+        <div class="field-hint"><span>✦</span> 空き畑を選ぶと種まき、育った作物を選ぶと収穫できます。</div>
+      </section>
+      <aside class="side">
+        <section class="action-panel panel">
+          <div class="panel-head compact-head"><div><p class="eyebrow">TODAY'S PLAN</p><h2>今日のアクション</h2></div><span class="ap-chip" id="ap-chip"></span></div>
+          <div class="quest-card" id="quest-card" role="status" aria-live="polite">
+            <span class="quest-icon" id="quest-icon">🎯</span>
+            <span class="quest-copy"><small>今日の依頼</small><b id="quest-title"></b><small id="quest-status"></small></span>
+            <strong class="quest-reward" id="quest-reward"></strong>
+          </div>
+          <p class="subheading">まく種を選ぶ <small>クリックで選択</small></p>
+          <div class="seed-list" id="seeds"></div>
+          <p class="crop-tip" id="crop-tip"></p>
+          <div class="action-list" id="actions"></div>
+          <button class="day-end-button" id="end-day-button" data-action="end-day" disabled>
+            <span class="day-end-icon">🌙</span>
+            <span class="day-end-copy"><b>今日はここまで</b><small>行動を残して次の日へ</small></span>
+            <span class="day-end-arrow" aria-hidden="true">→</span>
+          </button>
+        </section>
+        <section class="journal-panel panel">
+          <div class="panel-head compact-head"><div><p class="eyebrow">FARM JOURNAL</p><h2>農園だより</h2></div><span class="journal-title">✎</span></div>
+          <ul class="journal" id="journal"></ul>
+          <div class="journal-footer">毎日の小さな積み重ねが、実りにつながります。</div>
+        </section>
+      </aside>
+    </div>
+    <footer class="footer"><strong>こもれび農園</strong><span>ゆっくり、のんびり、いい日々を。</span><span>進行状況はこのブラウザーに保存されます。</span></footer>
+  </main>
+  <script>
+    (() => {
+      "use strict";
+      const SAVE_KEY = "komorebi-farm-standalone-v1";
+      const ACTIONS_PER_DAY = 3;
+      const XP_PER_LEVEL = 30;
+      const MAX_LEVEL = 5;
+      const SEASON_LENGTH = 7;
+      const seasons = [
+        { id: "spring", name: "春", emoji: "🌸" },
+        { id: "summer", name: "夏", emoji: "☀️" },
+        { id: "autumn", name: "秋", emoji: "🍁" },
+        { id: "winter", name: "冬", emoji: "❄️" }
+      ];
+      const crops = [
+        { id: "radish", name: "ラディッシュ", emoji: "🌱", seedPrice: 3, sellPrice: 9, growDays: 1, xp: 5, unlockLevel: 1, description: "育つのが早く、はじめての収穫にぴったり。" },
+        { id: "carrot", name: "にんじん", emoji: "🥕", seedPrice: 5, sellPrice: 15, growDays: 2, xp: 8, unlockLevel: 1, description: "安定して育てやすい、農園の定番。" },
+        { id: "tomato", name: "トマト", emoji: "🍅", seedPrice: 10, sellPrice: 29, growDays: 3, xp: 13, unlockLevel: 2, description: "少し手間はかかるけれど、実りは十分。" },
+        { id: "corn", name: "とうもろこし", emoji: "🌽", seedPrice: 17, sellPrice: 46, growDays: 4, xp: 19, unlockLevel: 3, description: "畑が広がったら挑戦したい、しっかり者。" },
+        { id: "strawberry", name: "いちご", emoji: "🍓", seedPrice: 24, sellPrice: 68, growDays: 4, xp: 25, unlockLevel: 4, description: "手間をかけて育てる、農園のごほうび。" }
+      ];
+      const weatherDetails = {
+        sunny: { name: "晴れ", emoji: "☀️", description: "作物が元気に育ちます。" },
+        rain: { name: "雨", emoji: "🌧️", description: "雨の恵みで作物がよく育ちます。" },
+        heat: { name: "猛暑", emoji: "🥵", description: "水やりした作物だけ成長します。" },
+        storm: { name: "嵐", emoji: "🌪️", description: "畑仕事が難しく、作物の成長が止まります。" }
+      };
+      const eventDetails = {
+        "market-day": { name: "青空市場", emoji: "🧺", description: "今日の収穫物はいつもより高く売れます。" },
+        pests: { name: "虫が発生", emoji: "🐛", description: "育ちかけの作物ひとつの成長が遅れます。" },
+        "found-seeds": { name: "種を見つけた", emoji: "✨", description: "うれしいことに、種をひとつ拾いました。" }
+      };
+      const weatherIds = Object.keys(weatherDetails);
+      const eventIds = Object.keys(eventDetails);
+      const dailyGoalActions = new Set(["plant", "harvest", "water", "buy-seed", "expand", "build-coop", "collect-eggs"]);
+      const plotSpots = [
+        { x: 30, y: 324, scale: 1.02 },
+        { x: 205, y: 343, scale: 1.02 },
+        { x: 380, y: 362, scale: 1.02 },
+        { x: 57, y: 238, scale: .91 },
+        { x: 220, y: 251, scale: .91 },
+        { x: 383, y: 264, scale: .91 },
+        { x: 91, y: 157, scale: .79 },
+        { x: 244, y: 165, scale: .79 },
+        { x: 397, y: 173, scale: .79 }
+      ];
+      const initialFarm = () => ({
+        day: 1, actionsUsed: 0, money: 55, xp: 0, level: 1,
+        plots: [{ id: 1, cropId: null, daysGrown: 0, wateredToday: false }],
+        seeds: { radish: 3, carrot: 2, tomato: 0, corn: 0, strawberry: 0 },
+        weather: "sunny", event: null, coopBuilt: false, eggs: 0,
+        logs: ["荒れ果てた農園に戻ってきた。使える畑はひとつだけ。"],
+        dailyGoal: null
+      });
+      const byId = (id) => crops.find((crop) => crop.id === id);
+      const randomItem = (items) => items[Math.floor(Math.random() * items.length)];
+      const getSeason = (day) => {
+        const dayIndex = day - 1;
+        const seasonIndex = Math.floor(dayIndex / SEASON_LENGTH) % seasons.length;
+        return {
+          ...seasons[seasonIndex],
+          year: Math.floor(dayIndex / (SEASON_LENGTH * seasons.length)) + 1,
+          dayInSeason: dayIndex % SEASON_LENGTH + 1
+        };
+      };
+      const notice = document.getElementById("notice");
+      let farm = loadFarm();
+      if (!isValidDailyGoal(farm.dailyGoal)) {
+        farm.dailyGoal = makeDailyGoal();
+        saveFarm();
+      }
+      let selectedCrop = "radish";
+      let dayTransitionTimer;
+
+      function isValidDailyGoal(goal) {
+        return goal && (goal.action === null || dailyGoalActions.has(goal.action))
+          && typeof goal.icon === "string" && typeof goal.title === "string"
+          && Number.isInteger(goal.reward) && goal.reward >= 0 && goal.reward <= 100
+          && typeof goal.completed === "boolean"
+          && (goal.completed || goal.action !== "water" || farm.weather === "heat");
+      }
+
+      function makeDailyGoal(previousAction = null) {
+        const goals = [];
+        const hasEmptyPlot = farm.plots.some((plot) => !plot.cropId);
+        const hasSeeds = crops.some((crop) => crop.unlockLevel <= farm.level && farm.seeds[crop.id] > 0);
+
+        if (hasEmptyPlot && hasSeeds) goals.push({ action: "plant", icon: "🌱", title: "空き畑に種をまこう", reward: 18 });
+        if (farm.plots.some(isReady)) goals.push({ action: "harvest", icon: "🧺", title: "作物をひとつ収穫しよう", reward: 24 });
+        if (farm.weather === "heat" && farm.plots.some((plot) => {
+          const crop = byId(plot.cropId);
+          return crop && plot.daysGrown < crop.growDays;
+        })) goals.push({ action: "water", icon: "💧", title: "作物に水をあげよう", reward: 15 });
+        if (farm.money >= 3) goals.push({ action: "buy-seed", icon: "🛍️", title: "種をひとつ補充しよう", reward: 12 });
+        if (farm.coopBuilt && farm.eggs > 0) goals.push({ action: "collect-eggs", icon: "🥚", title: "たまごを集めて売ろう", reward: 20 });
+
+        const firstExpansion = farm.plots.length < 6;
+        const expansionCost = firstExpansion ? 90 : 180;
+        const expansionLevel = firstExpansion ? 2 : 4;
+        if (farm.plots.length < 9 && farm.level >= expansionLevel && farm.money >= expansionCost) {
+          goals.push({ action: "expand", icon: "🌾", title: "新しい畑をひろげよう", reward: 30 });
+        }
+        if (!farm.coopBuilt && farm.level >= 3 && farm.plots.length >= 6 && farm.money >= 180) {
+          goals.push({ action: "build-coop", icon: "🐔", title: "鶏小屋を建てよう", reward: 30 });
+        }
+
+        const alternatives = goals.filter((goal) => goal.action !== previousAction);
+        const goal = randomItem(alternatives.length ? alternatives : goals);
+        return goal
+          ? { ...goal, completed: false }
+          : { action: null, icon: "🌿", title: "今日は農園をゆっくり見渡そう", reward: 0, completed: true };
+      }
+
+      function loadFarm() {
+        try {
+          const raw = localStorage.getItem(SAVE_KEY);
+          if (!raw) return initialFarm();
+          const saved = JSON.parse(raw);
+          const valid = saved && Number.isInteger(saved.day) && saved.day > 0
+            && Number.isInteger(saved.actionsUsed) && saved.actionsUsed >= 0 && saved.actionsUsed < ACTIONS_PER_DAY
+            && Number.isFinite(saved.money) && saved.money >= 0
+            && Number.isInteger(saved.xp) && saved.xp >= 0
+            && Number.isInteger(saved.level) && saved.level >= 1 && saved.level <= MAX_LEVEL
+            && saved.level === Math.min(MAX_LEVEL, Math.floor(saved.xp / XP_PER_LEVEL) + 1)
+            && Array.isArray(saved.plots) && [1, 3, 6, 9].includes(saved.plots.length)
+            && saved.plots.every((plot) => plot && Number.isInteger(plot.id)
+              && (plot.cropId === null || crops.some((crop) => crop.id === plot.cropId))
+              && Number.isInteger(plot.daysGrown) && plot.daysGrown >= 0
+              && typeof plot.wateredToday === "boolean")
+            && saved.seeds && crops.every((crop) => Number.isInteger(saved.seeds[crop.id]) && saved.seeds[crop.id] >= 0)
+            && weatherIds.includes(saved.weather)
+            && (saved.event === null || eventIds.includes(saved.event))
+            && typeof saved.coopBuilt === "boolean" && Number.isInteger(saved.eggs) && saved.eggs >= 0
+            && Array.isArray(saved.logs) && saved.logs.every((line) => typeof line === "string");
+          if (valid) return saved;
+          showNotice("保存データを読み込めなかったため、新しい農園を始めました。", true);
+        } catch {
+          showNotice("セーブデータにアクセスできません。ブラウザーの保存設定をご確認ください。", true);
+        }
+        return initialFarm();
+      }
+
+      function saveFarm() {
+        try {
+          localStorage.setItem(SAVE_KEY, JSON.stringify(farm));
+        } catch {
+          showNotice("ゲームを保存できませんでした。ブラウザーの保存設定をご確認ください。", true);
+        }
+      }
+
+      function showNotice(message, isError = false) {
+        notice.textContent = message;
+        notice.className = `notice show${isError ? " error" : ""}`;
+      }
+
+      function clearNotice() {
+        notice.textContent = "";
+        notice.className = "notice";
+      }
+
+      function log(message) {
+        farm.logs.unshift(message);
+        farm.logs = farm.logs.slice(0, 5);
+      }
+
+      function finishDay() {
+        const growing = farm.plots.filter((plot) => {
+          const crop = byId(plot.cropId);
+          return crop && plot.daysGrown < crop.growDays;
+        });
+        const delayed = farm.event === "pests" && growing.length ? randomItem(growing).id : null;
+        farm.plots = farm.plots.map((plot) => {
+          const crop = byId(plot.cropId);
+          if (!crop || plot.daysGrown >= crop.growDays) return { ...plot, wateredToday: false };
+          let growth = farm.weather === "storm" ? 0 : farm.weather === "rain" ? 2 : 1;
+          if (farm.weather === "heat" && !plot.wateredToday) growth = 0;
+          if (plot.id === delayed) growth = 0;
+          return { ...plot, daysGrown: plot.daysGrown + growth, wateredToday: false };
+        });
+        if (farm.coopBuilt && farm.weather !== "storm") {
+          farm.eggs += 2;
+          log("鶏たちが卵を産みました。");
+        }
+        if (delayed !== null) log("虫が作物にとりつき、成長が遅れました。");
+        log(`${farm.day}日目が終了。${farm.weather === "storm" ? "嵐で作物は成長できませんでした。" : "作物の様子を確認しましょう。"}`);
+        farm.day += 1;
+        farm.actionsUsed = 0;
+        farm.weather = randomItem(weatherIds);
+        farm.event = Math.random() < 0.36 ? randomItem(eventIds) : null;
+        if (farm.event === "found-seeds") {
+          const unlocked = crops.filter((crop) => crop.unlockLevel <= farm.level);
+          const found = randomItem(unlocked);
+          farm.seeds[found.id] += 1;
+          log(`${found.name}の種をひとつ見つけました。`);
+        } else if (farm.event === "market-day") {
+          log("今日は青空市場。収穫物が高く売れそうです。");
+        }
+        farm.dailyGoal = makeDailyGoal(farm.dailyGoal.action);
+        log(`今日の依頼: ${farm.dailyGoal.title}${farm.dailyGoal.reward ? `（達成で+${farm.dailyGoal.reward}G）` : ""}`);
+        showDayTransition();
+      }
+
+      function showDayTransition() {
+        const transition = document.getElementById("day-transition");
+        const weather = weatherDetails[farm.weather];
+        const event = farm.event ? eventDetails[farm.event] : null;
+        const eventText = event ? ` · ${event.emoji} ${event.name}` : "";
+        const season = getSeason(farm.day);
+        const goalText = farm.dailyGoal.reward
+          ? `今日の依頼: ${farm.dailyGoal.title}（+${farm.dailyGoal.reward}G）`
+          : "今日は農園をのんびり見渡そう";
+
+        document.getElementById("day-transition-title").textContent = `${String(farm.day).padStart(2, "0")}日目`;
+        document.getElementById("day-transition-caption").textContent = `${season.year}年目・${season.name} ${season.dayInSeason}/7日 · ${weather.emoji} ${weather.name}${eventText} · ${goalText}`;
+        window.clearTimeout(dayTransitionTimer);
+        transition.classList.remove("show");
+        void transition.offsetWidth;
+        transition.classList.add("show");
+        dayTransitionTimer = window.setTimeout(() => transition.classList.remove("show"), 2700);
+      }
+
+      function spendAction(message, actionType) {
+        farm.actionsUsed += 1;
+        log(message);
+        if (!farm.dailyGoal.completed && farm.dailyGoal.action === actionType) {
+          farm.money += farm.dailyGoal.reward;
+          farm.dailyGoal.completed = true;
+          log(`依頼達成！${farm.dailyGoal.reward}Gのボーナスをもらいました。`);
+        }
+        if (farm.actionsUsed >= ACTIONS_PER_DAY) finishDay();
+        clearNotice();
+        saveFarm();
+        render();
+      }
+
+      function act(action, plotId) {
+        if (action === "end-day") {
+          if (farm.actionsUsed === 0) return showNotice("今日の農作業を始めてから、次の日へ進めます。");
+          finishDay();
+          clearNotice();
+          saveFarm();
+          render();
+          return;
+        }
+        if (farm.actionsUsed >= ACTIONS_PER_DAY) return showNotice("新しい日の準備中です。少し待ってからお試しください。", true);
+        if (action === "plant") {
+          const plot = farm.plots.find((item) => item.id === plotId);
+          const crop = byId(selectedCrop);
+          if (!plot || !crop || plot.cropId) return showNotice("この畑には種をまけません。", true);
+          if (crop.unlockLevel > farm.level) return showNotice("この作物はまだ解放されていません。", true);
+          if (farm.seeds[crop.id] < 1) return showNotice("種がありません。種屋で購入してください。", true);
+          farm.seeds[crop.id] -= 1;
+          plot.cropId = crop.id;
+          plot.daysGrown = 0;
+          plot.wateredToday = false;
+          return spendAction(`${crop.name}の種をまきました。`, action);
+        }
+        if (action === "water") {
+          if (farm.weather !== "heat") return showNotice("水やりは猛暑の日に使えます。", true);
+          const waterable = farm.plots.filter((plot) => {
+            const crop = byId(plot.cropId);
+            return crop && plot.daysGrown < crop.growDays && !plot.wateredToday;
+          });
+          if (!waterable.length) return showNotice("水をあげられる作物がありません。", true);
+          waterable.forEach((plot) => { plot.wateredToday = true; });
+          return spendAction("畑に水をあげました。", action);
+        }
+        if (action === "harvest") {
+          const plot = farm.plots.find((item) => item.id === plotId);
+          const crop = plot ? byId(plot.cropId) : null;
+          if (!plot || !crop || plot.daysGrown < crop.growDays) return showNotice("この作物はまだ収穫できません。", true);
+          const price = farm.event === "market-day" ? Math.round(crop.sellPrice * 1.5) : crop.sellPrice;
+          farm.money += price;
+          farm.xp += crop.xp;
+          const newLevel = Math.min(MAX_LEVEL, Math.floor(farm.xp / XP_PER_LEVEL) + 1);
+          const levelUp = newLevel > farm.level;
+          farm.level = newLevel;
+          plot.cropId = null;
+          plot.daysGrown = 0;
+          plot.wateredToday = false;
+          return spendAction(`${crop.name}を収穫して ${price}G で販売しました。${levelUp ? ` レベル${newLevel}になりました！` : ""}`, action);
+        }
+        if (action === "buy-seed") {
+          const crop = byId(selectedCrop);
+          if (!crop || crop.unlockLevel > farm.level) return showNotice("その種はまだ購入できません。", true);
+          if (farm.money < crop.seedPrice) return showNotice("お金が足りません。作物を収穫して販売しましょう。", true);
+          farm.money -= crop.seedPrice;
+          farm.seeds[crop.id] += 1;
+          return spendAction(`${crop.name}の種を購入しました。`, action);
+        }
+        if (action === "expand") {
+          const first = farm.plots.length < 6;
+          const cost = first ? 90 : 180;
+          const level = first ? 2 : 4;
+          if (farm.plots.length >= 9) return showNotice("畑はこれ以上広げられません。", true);
+          if (farm.level < level) return showNotice(`農場レベル${level}で拡張できます。`, true);
+          if (farm.money < cost) return showNotice(`拡張には ${cost}G 必要です。`, true);
+          farm.money -= cost;
+          const count = first ? 6 : 9;
+          for (let id = farm.plots.length + 1; id <= count; id++) farm.plots.push({ id, cropId: null, daysGrown: 0, wateredToday: false });
+          return spendAction(`畑を${count}区画に広げました。`, action);
+        }
+        if (action === "build-coop") {
+          if (farm.coopBuilt) return showNotice("鶏小屋はすでにあります。", true);
+          if (farm.level < 3 || farm.plots.length < 6) return showNotice("レベル3以上で、畑を6区画以上にすると建てられます。", true);
+          if (farm.money < 180) return showNotice("鶏小屋には 180G 必要です。", true);
+          farm.money -= 180;
+          farm.coopBuilt = true;
+          return spendAction("鶏小屋を建てました。明日から卵がとれます。", action);
+        }
+        if (action === "collect-eggs") {
+          if (farm.eggs < 1) return showNotice("まだ卵がありません。翌日まで待ちましょう。", true);
+          const price = farm.event === "market-day" ? 15 : 10;
+          const total = farm.eggs * price;
+          farm.eggs = 0;
+          farm.money += total;
+          return spendAction(`卵を ${total}G で販売しました。`, action);
+        }
+      }
+
+      function render() {
+        const nextLevelXp = farm.level < MAX_LEVEL ? farm.level * XP_PER_LEVEL : null;
+        const xpPercent = nextLevelXp === null ? 100 : Math.min(100, Math.round((farm.xp % XP_PER_LEVEL) / XP_PER_LEVEL * 100));
+        const ready = farm.plots.filter(isReady).length;
+        const restored = farm.level >= 2;
+        const developed = farm.level >= 4;
+        const complete = farm.level >= MAX_LEVEL;
+        const season = getSeason(farm.day);
+        const landscape = document.getElementById("farm-landscape");
+        landscape.dataset.season = season.id;
+        landscape.classList.toggle("restored", restored);
+        landscape.classList.toggle("developed", developed);
+        landscape.classList.toggle("complete", complete);
+        document.getElementById("season-icon").textContent = season.emoji;
+        document.getElementById("season-label").textContent = `${season.year}年目 · ${season.name} ${season.dayInSeason}/7`;
+        document.getElementById("ruin-layer").setAttribute("display", restored ? "none" : "inline");
+        document.getElementById("repair-layer").setAttribute("display", restored ? "inline" : "none");
+        document.getElementById("livestock-yard").setAttribute("display", developed ? "inline" : "none");
+        document.getElementById("completion-decor").setAttribute("display", complete ? "inline" : "none");
+        document.getElementById("scene-description").textContent = complete
+          ? "荒れていた農園は畑や家畜小屋が整い、旗が立つほど活気を取り戻しました。"
+          : developed
+          ? "広い畑のそばに牧草地と新しい家畜小屋が整った農園です。"
+          : restored
+            ? "荒れていた農園を手入れし、緑と整った畑が戻りはじめた風景です。"
+            : "荒れた広い農園を、残された畑から立て直していく風景です。";
+        document.getElementById("welcome-title").textContent = complete
+          ? "こもれび農園、再建完了！"
+          : developed
+          ? "農園に、牧草地と新しい小屋ができた。"
+          : restored ? "農園に、緑が戻りはじめた。" : "荒れた農園に、もう一度。";
+        document.getElementById("welcome-copy").textContent = complete
+          ? "ここからは自由に、好きな農園を育てよう。"
+          : developed
+          ? "広い畑と家畜の場所。農園が育っています。"
+          : restored
+            ? "少しずつ、できることが増えていく。"
+            : farm.plots.length === 1 ? "使える畑はひとつ。ここから立て直そう。" : "荒れた土地を、畑に戻していこう。";
+        document.getElementById("day").innerHTML = `${String(farm.day).padStart(2, "0")}<small>日目</small>`;
+        document.getElementById("plot-count").textContent = `${farm.plots.length} 区画`;
+        document.getElementById("ap-chip").textContent = `${farm.actionsUsed}/${ACTIONS_PER_DAY}`;
+        document.getElementById("action-counter").innerHTML = `<span>今日の行動</span><div class="dots">${Array.from({ length: ACTIONS_PER_DAY }, (_, index) => `<i class="${index < farm.actionsUsed ? "used" : ""}"></i>`).join("")}</div><b>${ACTIONS_PER_DAY - farm.actionsUsed}<small> 回</small></b>`;
+        document.getElementById("quest-card").classList.toggle("completed", farm.dailyGoal.completed);
+        document.getElementById("quest-icon").textContent = farm.dailyGoal.completed && farm.dailyGoal.action
+          ? "⭐" : farm.dailyGoal.icon;
+        document.getElementById("quest-title").textContent = farm.dailyGoal.title;
+        document.getElementById("quest-status").textContent = farm.dailyGoal.completed
+          ? farm.dailyGoal.action ? "達成！ごほうびを受け取った" : "今日は農園をのんびり見守ろう"
+          : "任意の依頼 · 達成でボーナス";
+        document.getElementById("quest-reward").textContent = farm.dailyGoal.reward
+          ? farm.dailyGoal.completed ? "✓ GET" : `+${farm.dailyGoal.reward}G`
+          : "—";
+        document.getElementById("farm-animals").setAttribute("display", farm.coopBuilt ? "inline" : "none");
+        document.getElementById("stats").innerHTML = `
+          <article class="status"><div class="status-label"><span class="status-icon">🪙</span><span>所持金</span></div><strong class="status-value">${farm.money} G</strong><small>収穫を売ってふやそう</small></article>
+          <article class="status"><div class="status-label"><span class="status-icon">🌾</span><span>農場レベル</span></div><strong class="status-value">Lv. ${farm.level}</strong><div class="xp-track"><i style="width:${xpPercent}%"></i></div><small>${nextLevelXp === null ? "再建完了 · 自由に育てよう" : `次のレベルまで ${Math.max(0, nextLevelXp - farm.xp)} XP`}</small></article>
+          <article class="status"><div class="status-label"><span class="status-icon">🧺</span><span>今日の収穫</span></div><strong class="status-value">${ready} 区画</strong><small>${ready ? "収穫して売ると行動を1回使います" : "作物を育ててみよう"}</small></article>
+          <article class="status"><div class="status-label"><span class="status-icon">🐔</span><span>農場の仲間</span></div><strong class="status-value">${farm.coopBuilt ? "鶏 2羽" : "まだいません"}</strong><small>${farm.coopBuilt ? `${farm.eggs} 個のたまご` : "農場が育つと家畜を迎えられます"}</small></article>`;
+
+        const weather = weatherDetails[farm.weather];
+        const event = farm.event ? eventDetails[farm.event] : null;
+        document.getElementById("weather").innerHTML = `<span class="weather-bubble-icon">${weather.emoji}</span><span class="weather-bubble-copy"><b>${weather.name} · 農園の空</b><small>${weather.description}</small></span>`;
+        document.getElementById("scene-day").textContent = `FARM DAY  ${String(farm.day).padStart(2, "0")}`;
+        document.getElementById("scene-tip").textContent = event ? `${event.emoji} ${event.name}` : complete ? "🎉 農園の再建が完了！" : restored ? "👆 畑をタップ！" : "🪓 荒れた畑を耕そう";
+        document.getElementById("scene-plots").innerHTML = farm.plots.map(renderPlot).join("");
+
+        document.getElementById("seeds").innerHTML = crops.map((crop) => {
+          const unlocked = crop.unlockLevel <= farm.level;
+          return `<button class="seed ${crop.id === selectedCrop ? "selected" : ""} ${unlocked ? "" : "locked"}" data-action="select-seed" data-id="${crop.id}" ${unlocked ? "" : "disabled"} title="${unlocked ? crop.description : `レベル${crop.unlockLevel}で解放`}"><span class="seed-emoji">${unlocked ? crop.emoji : "🔒"}</span><span class="seed-name">${crop.name}<small>${unlocked ? `種 ${farm.seeds[crop.id]}個` : `Lv.${crop.unlockLevel}で解放`}</small></span><span class="seed-price">${unlocked ? `${crop.seedPrice}G` : "—"}</span></button>`;
+        }).join("");
+        document.getElementById("crop-tip").textContent = byId(selectedCrop).description;
+
+        const selected = byId(selectedCrop);
+        const firstExpansion = farm.plots.length < 6;
+        const expansionCost = firstExpansion ? 90 : 180;
+        const expansionLevel = firstExpansion ? 2 : 4;
+        const canWater = farm.weather === "heat" && farm.plots.some((plot) => {
+          const crop = byId(plot.cropId);
+          return crop && plot.daysGrown < crop.growDays && !plot.wateredToday;
+        });
+        const actionItems = [
+          { id: "water", icon: "💧", color: "blue", label: "畑に水をあげる", help: farm.weather === "heat" ? "成長中の作物を猛暑から守る" : "猛暑の日に使えます", disabled: !canWater },
+          { id: "buy-seed", icon: "🛍️", color: "yellow", label: "種を買い足す", help: `${selected.seedPrice}G・選択中の種を1つ`, disabled: farm.money < selected.seedPrice },
+          { id: "expand", icon: "↗", color: "green", label: "畑を広げる", help: farm.plots.length >= 9 ? "最大まで拡張済み" : `Lv.${expansionLevel}・${expansionCost}Gで${firstExpansion ? 6 : 9}区画に`, disabled: farm.plots.length >= 9 || farm.level < expansionLevel || farm.money < expansionCost },
+          farm.coopBuilt
+            ? { id: "collect-eggs", icon: "🥚", color: "yellow", label: "たまごを集めて売る", help: `${farm.eggs}個・1個10G`, disabled: farm.eggs === 0 }
+            : { id: "build-coop", icon: "🐔", color: "orange", label: "鶏小屋を建てる", help: farm.level < 3 || farm.plots.length < 6 ? "Lv.3・畑6区画で解放" : "180G・毎日たまごが2個", disabled: farm.level < 3 || farm.plots.length < 6 || farm.money < 180 }
+        ];
+        document.getElementById("actions").innerHTML = actionItems.map((item) => `<button class="action" data-action="${item.id}" ${item.disabled ? "disabled" : ""}><span class="action-icon ${item.color}">${item.icon}</span><span class="action-copy"><b>${item.label}</b><small>${item.help}</small></span><i class="action-cost">1 AP</i></button>`).join("");
+        document.getElementById("end-day-button").disabled = farm.actionsUsed === 0;
+        document.getElementById("journal").innerHTML = farm.logs.map((line, index) => `<li><i class="${index === 0 ? "latest" : ""}"></i><span>${line}</span></li>`).join("");
+      }
+
+      function isReady(plot) {
+        const crop = byId(plot.cropId);
+        return Boolean(crop && plot.daysGrown >= crop.growDays);
+      }
+
+      function plantArt(crop, plot) {
+        const progress = Math.max(0, Math.min(1, plot.daysGrown / crop.growDays));
+        const scale = .68 + progress * .38;
+        const lift = 22 - progress * 13;
+        const fruit = {
+          radish: `<rect x="-4" y="-16" width="8" height="17" fill="#4a8c43"/><rect x="-17" y="-14" width="13" height="8" fill="#5ba14a"/><rect x="4" y="-12" width="14" height="8" fill="#5ba14a"/><rect x="-9" y="0" width="18" height="15" fill="#ee7e79"/><rect x="-6" y="13" width="12" height="8" fill="#e66968"/><rect x="-2" y="20" width="4" height="5" fill="#fff0d6"/>`,
+          carrot: `<rect x="-4" y="-18" width="8" height="18" fill="#4a8c43"/><rect x="-16" y="-14" width="12" height="7" fill="#68ae4d"/><rect x="4" y="-16" width="13" height="7" fill="#5ba14a"/><rect x="-8" y="0" width="16" height="8" fill="#f4ae3f"/><rect x="-6" y="8" width="12" height="7" fill="#ef9834"/><rect x="-3" y="15" width="6" height="6" fill="#e7812d"/><rect x="-4" y="4" width="4" height="2" fill="#ffd777"/><rect x="2" y="10" width="4" height="2" fill="#ffd777"/>`,
+          tomato: `<rect x="-4" y="-17" width="8" height="18" fill="#4a8c43"/><rect x="-17" y="-12" width="13" height="7" fill="#5ba14a"/><rect x="4" y="-14" width="14" height="7" fill="#68ae4d"/><rect x="-10" y="-1" width="20" height="6" fill="#e9554f"/><rect x="-14" y="5" width="28" height="13" fill="#e9554f"/><rect x="-8" y="18" width="17" height="5" fill="#d94745"/><rect x="-4" y="2" width="5" height="4" fill="#73ad4b"/>`,
+          corn: `<rect x="-4" y="-22" width="8" height="43" fill="#4f9146"/><rect x="-15" y="-14" width="11" height="7" fill="#68ae4d"/><rect x="4" y="-18" width="13" height="7" fill="#5ba14a"/><rect x="-9" y="0" width="18" height="16" fill="#f6d05f"/><rect x="-6" y="16" width="12" height="7" fill="#efba4b"/><rect x="-13" y="7" width="6" height="14" fill="#6ba24a"/><rect x="7" y="6" width="7" height="15" fill="#74ae4c"/><rect x="-4" y="3" width="3" height="4" fill="#fff0a0"/><rect x="3" y="11" width="3" height="4" fill="#fff0a0"/>`,
+          strawberry: `<rect x="-4" y="-17" width="8" height="18" fill="#4a8c43"/><rect x="-17" y="-13" width="13" height="7" fill="#5ba14a"/><rect x="4" y="-14" width="14" height="7" fill="#68ae4d"/><rect x="-7" y="0" width="14" height="5" fill="#ec5b58"/><rect x="-12" y="5" width="24" height="8" fill="#ec5b58"/><rect x="-8" y="13" width="16" height="7" fill="#dc464d"/><rect x="-3" y="20" width="6" height="4" fill="#dc464d"/><rect x="-6" y="7" width="3" height="3" fill="#ffe389"/><rect x="4" y="11" width="3" height="3" fill="#ffe389"/><rect x="0" y="17" width="3" height="3" fill="#ffe389"/>`
+        }[crop.id];
+        const xPositions = plot.daysGrown === 0 ? [79] : [58, 79, 100];
+        return xPositions.map((x, index) => {
+          const size = index === 1 || xPositions.length === 1 ? 1 : .83;
+          return `<g transform="translate(${x} ${lift + (index === 1 ? 0 : 7)}) scale(${scale * size})" shape-rendering="crispEdges">${fruit}</g>`;
+        }).join("");
+      }
+
+      function renderPlot(plot, index) {
+        const spot = plotSpots[index] || plotSpots[plotSpots.length - 1];
+        const crop = byId(plot.cropId);
+        const isRipe = isReady(plot);
+        const empty = !crop;
+        const growthMarks = crop
+          ? `<g transform="translate(66 64)" shape-rendering="crispEdges">${[0, 1, 2, 3].map((mark) => `<rect x="${mark * 8}" y="0" width="5" height="4" fill="${mark < Math.ceil(plot.daysGrown / crop.growDays * 4) ? "#ffe486" : "#354c38"}" stroke="#283c32" stroke-width="1"/>`).join("")}</g>`
+          : "";
+        const plants = crop ? plantArt(crop, plot) : `<g transform="translate(79 44)" shape-rendering="crispEdges"><rect class="empty-plus" x="-13" y="-13" width="26" height="26"/><rect x="-2" y="-8" width="4" height="16" fill="#7b9866"/><rect x="-8" y="-2" width="16" height="4" fill="#7b9866"/></g>`;
+        const ripeSparkles = isRipe ? `<rect class="plot-glint" x="48" y="16" width="5" height="5"/><rect class="plot-glint" x="132" y="34" width="4" height="4"/><path class="plot-glint" d="M119 14v10m-5-5h10" stroke="#fff8b6" stroke-width="3"/>` : "";
+        return `<g class="field-plot ${empty ? "plot-empty" : ""} ${isRipe ? "plot-ready" : ""}" transform="translate(${spot.x} ${spot.y}) scale(${spot.scale})" data-action="plot" data-id="${plot.id}" role="button" tabindex="0" aria-label="${empty ? `畑 ${plot.id} に${byId(selectedCrop).name}の種をまく` : isRipe ? `${crop.name}を収穫する` : `${crop.name}の畑`}">
+          <rect x="19" y="72" width="140" height="16" fill="#426d42" opacity=".32"/>
+          <path class="plot-soil" d="M7 25H25V17H143V25H157V46H166V62H145V70H27V62H17V45H7Z"/>
+          <path class="plot-rim" d="M7 25H25V17H143V25H157V46H166V62H145V70H27V62H17V45H7Z"/>
+          <path class="furrow" d="M28 34H153M34 46H158M39 58H161"/>
+          ${crop ? `<path class="crop-bed" d="M25 29H140V24H148V37H157V49H39V55H31V43H25Z"/>` : ""}
+          ${plants}${growthMarks}${ripeSparkles}
+          <path d="M25 75H157V71H164" stroke="#e5bd7f" stroke-width="4" opacity=".8"/>
+        </g>`;
+      }
+
+      document.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-action]");
+        if (!button || button.disabled) return;
+        const action = button.dataset.action;
+        const id = Number(button.dataset.id);
+        if (action === "select-seed") {
+          selectedCrop = button.dataset.id;
+          clearNotice();
+          render();
+        } else if (action === "plot") {
+          const plot = farm.plots.find((item) => item.id === id);
+          if (plot && plot.cropId && isReady(plot)) act("harvest", id);
+          else if (plot && !plot.cropId) act("plant", id);
+        } else if (action === "reset") {
+          if (window.confirm("今の農園データをリセットして、新しく始めますか？")) {
+            farm = initialFarm();
+            farm.dailyGoal = makeDailyGoal();
+            selectedCrop = "radish";
+            clearNotice();
+            saveFarm();
+            render();
+          }
+        } else {
+          act(action);
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        const plot = event.target.closest(".field-plot");
+        if (plot && (event.key === "Enter" || event.key === " ")) {
+          event.preventDefault();
+          const id = Number(plot.dataset.id);
+          const item = farm.plots.find((candidate) => candidate.id === id);
+          if (item && item.cropId && isReady(item)) act("harvest", id);
+          else if (item && !item.cropId) act("plant", id);
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
